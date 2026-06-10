@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مرجع الأخبار</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4ff;--surface:#fff;--surface2:#f7f9ff;--surface3:#eef1fa;
+  --text:#1a1d2e;--text2:#5a5f7a;--text3:#a0a5be;
+  --border:rgba(80,100,200,0.12);--border2:rgba(80,100,200,0.22);
+  --accent:#4f6ef7;--accent-light:#eef1fe;--accent-dark:#3451d1;
+  --green:#16a34a;--green-bg:#f0fdf4;
+  --amber:#b45309;--amber-bg:#fffbeb;
+  --red:#b91c1c;--red-bg:#fef2f2;
+  --blue:#1d4ed8;--blue-bg:#eff6ff;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;
+  --radius:14px;--radius-sm:9px;--radius-xs:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1117;--surface:#181c27;--surface2:#1e2333;--surface3:#252a3a;
+    --text:#e8eaf6;--text2:#8892b0;--text3:#4a5070;
+    --border:rgba(120,140,255,0.1);--border2:rgba(120,140,255,0.2);
+    --accent:#6b84f8;--accent-light:#1a2050;--accent-dark:#8a9ef9;
+    --green:#4ade80;--green-bg:#052e16;
+    --amber:#fcd34d;--amber-bg:#451a03;
+    --red:#f87171;--red-bg:#450a0a;
+    --blue:#60a5fa;--blue-bg:#1e3a5f;
+    --purple:#a78bfa;--purple-bg:#2e1065;
+  }
+}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:2rem 1rem}
+.wrap{max-width:720px;margin:0 auto}
+
+/* Header */
+.page-header{margin-bottom:2rem;text-align:center}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}
+.logo-icon{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.page-header h1{font-size:24px;font-weight:600;color:var(--text)}
+.page-header p{font-size:14px;color:var(--text2)}
+
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 12px rgba(80,100,200,0.06)}
+
+/* Date inputs */
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.25rem}
+.field-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.4px}
+.date-input-wrap{position:relative}
+.date-trigger{width:100%;font-size:14px;font-family:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 14px;cursor:pointer;text-align:right;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.date-trigger:hover{border-color:var(--accent);background:var(--accent-light)}
+.date-trigger .placeholder{color:var(--text3)}
+.cal-popup{position:absolute;top:calc(100% + 6px);right:0;z-index:200;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:14px;min-width:256px;box-shadow:0 8px 30px rgba(0,0,0,0.15)}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-nav{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-xs);cursor:pointer;color:var(--text2);font-size:16px;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.cal-nav:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent)}
+.cal-title{font-size:13px;font-weight:600;color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day-name{font-size:10px;color:var(--text3);text-align:center;padding:4px 0;font-weight:500}
+.cal-day{font-size:12px;text-align:center;padding:6px 2px;border-radius:var(--radius-xs);cursor:pointer;color:var(--text)}
+.cal-day:hover{background:var(--accent-light);color:var(--accent)}
+.cal-day.selected{background:var(--accent);color:#fff;font-weight:600}
+.cal-day.today{color:var(--accent);font-weight:600}
+.cal-day.empty{cursor:default}
+
+/* Topic */
+.topic-section{margin-bottom:1.25rem}
+.topic-input-wrap{position:relative;margin-bottom:8px}
+.topic-input-wrap input{width:100%;font-size:14px;font-family:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 14px 9px 40px;outline:none}
+.topic-input-wrap input:focus{border-color:var(--accent);background:var(--accent-light)}
+.topic-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:16px;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:5px 12px;border-radius:20px;cursor:pointer;background:var(--surface2);border:1px solid var(--border);color:var(--text2);transition:all .15s}
+.chip:hover{background:var(--accent-light);border-color:var(--accent);color:var(--accent)}
+
+/* Mode tabs */
+.mode-tabs{display:flex;gap:8px;margin-bottom:1.25rem}
+.mode-tab{flex:1;padding:9px 8px;font-size:13px;font-family:inherit;font-weight:500;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.mode-tab:hover{border-color:var(--accent);color:var(--accent)}
+.mode-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Search button */
+.search-btn{width:100%;padding:12px;font-size:15px;font-weight:600;font-family:inherit;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border:none;border-radius:var(--radius-sm);cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 12px rgba(79,110,247,.35)}
+.search-btn:hover{opacity:.92}
+.search-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Results */
+.res-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.res-title{font-size:16px;font-weight:600}
+.clear-btn{font-size:13px;color:var(--text3);background:none;border:none;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px}
+.clear-btn:hover{color:var(--red)}
+
+/* Day card */
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:0 2px 8px rgba(80,100,200,.04)}
+.day-card-header{background:var(--accent-light);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px}
+.day-card-header .day-name{font-size:13px;font-weight:600;color:var(--accent)}
+.day-card-header .day-date{font-size:12px;color:var(--text2)}
+.day-card-body{padding:4px 0}
+.news-item{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.65;align-items:flex-start}
+.news-item:last-child{border-bottom:none}
+.news-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0;opacity:.6}
+
+/* Section sep */
+.sec-sep{display:flex;align-items:center;gap:10px;margin:1.5rem 0 1rem}
+.sec-sep span{font-size:13px;font-weight:600;color:var(--text2);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.sec-sep::before,.sec-sep::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Analysis */
+.analysis-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(80,100,200,.04)}
+.a-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.tone-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:8px}
+.tone-red{background:var(--red-bg);color:var(--red)}
+.tone-green{background:var(--green-bg);color:var(--green)}
+.tone-amber{background:var(--amber-bg);color:var(--amber)}
+.tone-blue{background:var(--blue-bg);color:var(--blue)}
+.tone-purple{background:var(--purple-bg);color:var(--purple)}
+.tone-gray{background:var(--surface2);color:var(--text2)}
+.a-text{font-size:14px;line-height:1.75;color:var(--text)}
+.driver-list{list-style:none}
+.driver-item{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px;line-height:1.6;align-items:flex-start}
+.driver-item:last-child{border-bottom:none}
+.driver-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:7px;flex-shrink:0;opacity:.6}
+
+/* Prediction cards */
+.pred-grid{display:grid;gap:10px;margin-top:6px}
+.pred-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.pred-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.pred-title{font-size:14px;font-weight:600;color:var(--text);flex:1}
+.prob-badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.prob-high{background:var(--red-bg);color:var(--red)}
+.prob-med{background:var(--amber-bg);color:var(--amber)}
+.prob-low{background:var(--green-bg);color:var(--green)}
+.pred-body{font-size:13px;color:var(--text2);line-height:1.65}
+
+.wildcard-card{background:var(--amber-bg);border:1px solid rgba(180,83,9,.2);border-radius:var(--radius-sm);padding:12px 14px;margin-top:6px}
+.wildcard-body{font-size:14px;color:var(--amber);line-height:1.7}
+
+/* Topic badge */
+.topic-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;background:var(--blue-bg);color:var(--blue);padding:4px 12px;border-radius:20px;margin-bottom:1rem}
+
+/* Loading */
+.loading{text-align:center;padding:3rem;color:var(--text2);font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.spinner{width:28px;height:28px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:13px;color:var(--text3)}
+.err{background:var(--red-bg);color:var(--red);border:1px solid rgba(185,28,28,.2);border-radius:var(--radius-sm);padding:1rem;font-size:14px;text-align:center}
+.raw-block{background:var(--surface2);border-radius:var(--radius-sm);padding:1rem;font-size:12px;line-height:1.8;white-space:pre-wrap;color:var(--text2);margin-top:1rem;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="page-header">
+  <div class="logo-row">
+    <div class="logo-icon">📡</div>
+    <h1>مرجع الأخبار</h1>
+  </div>
+  <p>موجز يومي واضح + تحليل ذكي وتنبؤات</p>
+</div>
+
+<div class="card">
+  <!-- Dates -->
+  <div class="date-row">
+    <div>
+      <div class="field-label">📅 من تاريخ</div>
+      <div class="date-input-wrap" id="wrap-from">
+        <button class="date-trigger" id="dfrom-btn" onclick="toggleCal('from')">
+          <span id="dfrom-txt" class="placeholder">اختر التاريخ</span>
+          <span>▾</span>
+        </button>
+        <div class="cal-popup" id="cal-from" style="display:none"></div>
+      </div>
+    </div>
+    <div>
+      <div class="field-label">📅 إلى تاريخ</div>
+      <div class="date-input-wrap" id="wrap-to">
+        <button class="date-trigger" id="dto-btn" onclick="toggleCal('to')">
+          <span id="dto-txt" class="placeholder">اختر التاريخ</span>
+          <span>▾</span>
+        </button>
+        <div class="cal-popup" id="cal-to" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topic -->
+  <div class="topic-section">
+    <div class="field-label">🔍 تخصيص الموضوع <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">(اختياري)</span></div>
+    <div class="topic-input-wrap">
+      <span class="topic-icon">🔎</span>
+      <input type="text" id="topic" placeholder="مثال: حرب إيران وإسرائيل، سوق الأسهم، كأس العالم..." />
+    </div>
+    <div class="chips" style="margin-top:8px">
+      <span class="chip" onclick="setT('حرب غزة')">⚔️ حرب غزة</span>
+      <span class="chip" onclick="setT('إيران وإسرائيل')">🌍 إيران وإسرائيل</span>
+      <span class="chip" onclick="setT('الاقتصاد العالمي')">📈 الاقتصاد العالمي</span>
+      <span class="chip" onclick="setT('السعودية ونيوم')">🏗️ السعودية ونيوم</span>
+      <span class="chip" onclick="setT('الذكاء الاصطناعي')">🤖 الذكاء الاصطناعي</span>
+      <span class="chip" onclick="setT('أسواق المال')">💹 أسواق المال</span>
+      <span class="chip" onclick="setT('الرياضة')">⚽ الرياضة</span>
+    </div>
+  </div>
+
+  <!-- Mode -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="t-news" onclick="setMode('news')">📋 موجز الأخبار</button>
+    <button class="mode-tab" id="t-analysis" onclick="setMode('analysis')">🧠 تحليل وتنبؤ</button>
+    <button class="mode-tab" id="t-both" onclick="setMode('both')">📊 الكل معًا</button>
+  </div>
+
+  <button class="search-btn" id="searchBtn" onclick="doSearch()">✨ ابدأ البحث</button>
+</div>
+
+<div id="out"></div>
+
+</div>
+<script>
+const MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DAYS_S=['أح','إث','ثل','أر','خم','جم','سب'];
+let calState={from:{y:0,m:0},to:{y:0,m:0}};
+let selDates={from:null,to:null};
+function pad(n){return String(n).padStart(2,'0')}
+function isoDisp(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return`${parseInt(d)} ${MONTHS_AR[parseInt(m)-1]} ${y}`}
+
+function toggleCal(w){
+  const ow=w==='from'?'to':'from';
+  document.getElementById('cal-'+ow).style.display='none';
+  const el=document.getElementById('cal-'+w);
+  if(el.style.display==='none'){
+    if(!calState[w].y){const n=new Date();calState[w]={y:n.getFullYear(),m:n.getMonth()}}
+    renderCal(w);el.style.display='block';
+  }else el.style.display='none';
+}
+
+function renderCal(w){
+  const{y,m}=calState[w];
+  const el=document.getElementById('cal-'+w);
+  const now=new Date();now.setHours(0,0,0,0);
+  const todayIso=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  let h=`<div class="cal-header">
+    <button class="cal-nav" onclick="moveCal('${w}',-1)">‹</button>
+    <span class="cal-title">${MONTHS_AR[m]} ${y}</span>
+    <button class="cal-nav" onclick="moveCal('${w}',1)">›</button>
+  </div><div class="cal-grid">`;
+  DAYS_S.forEach(d=>{h+=`<div class="cal-day-name">${d}</div>`});
+  const first=new Date(y,m,1).getDay();
+  const dim=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++)h+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=dim;d++){
+    const iso=`${y}-${pad(m+1)}-${pad(d)}`;
+    let cls='cal-day';
+    if(iso===todayIso)cls+=' today';
+    if(iso===selDates[w])cls+=' selected';
+    h+=`<div class="${cls}" onclick="pickDate('${w}','${iso}')">${d}</div>`;
+  }
+  h+='</div>';el.innerHTML=h;
+}
+
+function moveCal(w,dir){
+  let{y,m}=calState[w];m+=dir;
+  if(m<0){m=11;y--}if(m>11){m=0;y++}
+  calState[w]={y,m};renderCal(w);
+}
+
+function pickDate(w,iso){
+  selDates[w]=iso;
+  const el=document.getElementById('d'+w+'-txt');
+  el.textContent=isoDisp(iso);el.classList.remove('placeholder');
+  document.getElementById('cal-'+w).style.display='none';
+}
+
+document.addEventListener('click',e=>{
+  ['from','to'].forEach(w=>{
+    const wr=document.getElementById('wrap-'+w);
+    if(wr&&!wr.contains(e.target))document.getElementById('cal-'+w).style.display='none';
+  });
+});
+
+(function(){
+  const n=new Date();
+  const toI=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+  const fd=new Date(n-4*86400000);
+  const frI=`${fd.getFullYear()}-${pad(fd.getMonth()+1)}-${pad(fd.getDate())}`;
+  pickDate('from',frI);pickDate('to',toI);
+  calState.from={y:fd.getFullYear(),m:fd.getMonth()};
+  calState.to={y:n.getFullYear(),m:n.getMonth()};
+})();
+
+let mode='news';
+function setMode(m){
+  mode=m;
+  ['news','analysis','both'].forEach(x=>document.getElementById('t-'+x).classList.toggle('active',x===m));
+}
+function setT(t){document.getElementById('topic').value=t}
+
+function fmtDate(iso){
+  const[y,mo,d]=iso.split('-');
+  const wd=new Date(iso+'T12:00:00').getDay();
+  return{day:DAYS_AR[wd],date:`${parseInt(d)} ${MONTHS_AR[parseInt(mo)-1]} ${y}`};
+}
+function getDates(f,t){
+  const r=[],end=new Date(t+'T12:00:00');
+  let c=new Date(f+'T12:00:00');
+  while(c<=end){r.push(c.toISOString().split('T')[0]);c.setDate(c.getDate()+1)}
+  return r;
+}
+
+async function doSearch(){
+  const f=selDates.from,t=selDates.to;
+  const topic=document.getElementById('topic').value.trim();
+  const out=document.getElementById('out');
+  const btn=document.getElementById('searchBtn');
+  if(!f||!t){out.innerHTML='<div class="err">⚠️ حدد تاريخ البداية والنهاية</div>';return}
+  if(new Date(f)>new Date(t)){out.innerHTML='<div class="err">⚠️ تاريخ البداية يجب أن يكون قبل النهاية</div>';return}
+  const dates=getDates(f,t);
+  if(dates.length>10){out.innerHTML='<div class="err">⚠️ الحد الأقصى 10 أيام</div>';return}
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner" style="width:18px;height:18px;border-width:2px"></div> جارٍ البحث...';
+  out.innerHTML='<div class="loading"><div class="spinner"></div><div class="loading-text">يتم تجميع الأخبار وتحليلها...</div></div>';
+
+  const topicLabel=topic||'الأخبار العالمية والإقليمية البارزة';
+  const needNews=mode==='news'||mode==='both';
+  const needAnalysis=mode==='analysis'||mode==='both';
+  const ex0=dates[0],ex1=dates[1]||dates[0];
+
+  let prompt=`أنت مذيع أخبار عربي بارع يشرح الأخبار بلغة سهلة وواضحة يفهمها أي شخص عادي.
+الفترة: من ${f} إلى ${t}
+الموضوع: ${topicLabel}
+`;
+
+  if(needNews){
+    prompt+=`
+اكتب موجز إخباري لكل يوم من هذه الأيام:
+${dates.map(d=>`- ${d}`).join('\n')}
+
+قواعد اللغة مهمة جداً:
+- اكتب بلغة عربية بسيطة مثل ما تكتب لصديق
+- لا تستخدم كلمات صعبة أو أسلوب صحفي رسمي
+- كل خبر جملة واحدة أو جملتين واضحتين
+- مثال جيد: "إسرائيل ضربت مناطق في جنوب لبنان وسقط عدد من الضحايا"
+- مثال سيء: "شنّت القوات الإسرائيلية عمليات عسكرية مكثفة استهدفت مواقع استراتيجية"
+
+التنسيق المطلوب بالضبط:
+##DATE:${ex0}
+##ITEM:نص الخبر الأول هنا
+##ITEM:نص الخبر الثاني هنا
+##ITEM:نص الخبر الثالث هنا
+##DATE:${ex1}
+##ITEM:نص الخبر الأول هنا
+##ITEM:نص الخبر الثاني هنا
+
+3 إلى 5 أخبار لكل يوم. لا تكتب أي شيء خارج هذا التنسيق.
+`;
+  }
+
+  if(needAnalysis){
+    prompt+=`
+${needNews?'بعد الأخبار أضف':'اكتب'} التحليل بهذا التنسيق:
+##TONE:كلمة واحدة للمزاج العام
+##TONE_REASON:جملة قصيرة تشرح السبب بلغة بسيطة
+##SUMMARY:فقرة بسيطة 3 جمل تربط الأحداث ببعضها
+##DRIVER:العامل الأول
+##DRIVER:العامل الثاني
+##DRIVER:العامل الثالث
+##PRED:عنوان التنبؤ|PROB:عالية|DETAIL:شرح بسيط
+##PRED:عنوان التنبؤ|PROB:متوسطة|DETAIL:شرح بسيط
+##PRED:عنوان التنبؤ|PROB:منخفضة|DETAIL:شرح بسيط
+##WILDCARD:سيناريو مفاجئ في جملتين
+`;
+  }
+  prompt+='\nابدأ مباشرة بـ ##DATE أو ##TONE بدون أي مقدمة.';
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||'API error');
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    const parsed=parse(text,dates);
+    render(parsed,dates,topic,out,needNews,needAnalysis,text);
+  }catch(e){
+    out.innerHTML=`<div class="err">❌ خطأ: ${e.message}</div>`;
+  }
+  btn.disabled=false;
+  btn.innerHTML='✨ ابدأ البحث';
+}
+
+function parse(text,dates){
+  const r={news:{},tone:'',toneReason:'',summary:'',drivers:[],predictions:[],wildcard:''};
+  dates.forEach(d=>r.news[d]=[]);
+  const lines=text.split('\n');
+  let cur=null;
+  for(const line of lines){
+    const t=line.trim();if(!t)continue;
+    if(/^##DATE:/i.test(t)){
+      const ds=t.replace(/^##DATE:\s*/i,'').trim();
+      if(r.news.hasOwnProperty(ds)){cur=ds;continue}
+      const m=ds.match(/(\d{4}-\d{2}-\d{2})/);
+      if(m&&r.news.hasOwnProperty(m[1])){cur=m[1];continue}
+      cur=null;continue;
+    }
+    if(/^##ITEM:/i.test(t)&&cur){const v=t.replace(/^##ITEM:\s*/i,'').trim();if(v)r.news[cur].push(v);continue}
+    if(cur&&/^[-•*]\s/.test(t)&&!/^##/.test(t)){const v=t.replace(/^[-•*]\s*/,'').trim();if(v&&v.length>5)r.news[cur].push(v);continue}
+    if(/^##TONE:/i.test(t)){r.tone=t.replace(/^##TONE:\s*/i,'').trim();continue}
+    if(/^##TONE_REASON:/i.test(t)){r.toneReason=t.replace(/^##TONE_REASON:\s*/i,'').trim();continue}
+    if(/^##SUMMARY:/i.test(t)){r.summary=t.replace(/^##SUMMARY:\s*/i,'').trim();continue}
+    if(/^##DRIVER:/i.test(t)){const v=t.replace(/^##DRIVER:\s*/i,'').trim();if(v)r.drivers.push(v);continue}
+    if(/^##PRED:/i.test(t)){
+      const body=t.replace(/^##PRED:\s*/i,'').trim();
+      const parts=body.split('|');
+      const title=(parts[0]||'').trim();
+      const prob=(parts[1]||'').replace(/^PROB:\s*/i,'').trim();
+      const detail=(parts[2]||'').replace(/^DETAIL:\s*/i,'').trim();
+      if(title)r.predictions.push({title,prob,detail});continue;
+    }
+    if(/^##WILDCARD:/i.test(t)){r.wildcard=t.replace(/^##WILDCARD:\s*/i,'').trim();continue}
+  }
+  return r;
+}
+
+function toneStyle(tone){
+  if(!tone)return'tone-gray';
+  if(['متوتر','تصعيدي','خطير','ساخن','عدائي'].some(w=>tone.includes(w)))return'tone-red';
+  if(['هادئ','مستقر','إيجابي','تعاوني'].some(w=>tone.includes(w)))return'tone-green';
+  if(['تفاوضي','متذبذب','ضبابي','غامض'].some(w=>tone.includes(w)))return'tone-amber';
+  if(['دبلوماسي','حذر','ترقب'].some(w=>tone.includes(w)))return'tone-blue';
+  return'tone-purple';
+}
+function probCls(p){
+  if(!p)return'prob-med';
+  if(['عالية','مرتفعة'].some(w=>p.includes(w)))return'prob-high';
+  if(['منخفضة','ضعيفة'].some(w=>p.includes(w)))return'prob-low';
+  return'prob-med';
+}
+
+function render(d,dates,topic,out,needNews,needAnalysis,raw){
+  const allEmpty=needNews&&dates.every(dt=>d.news[dt].length===0);
+  let h=`<div class="res-top"><span class="res-title">النتائج</span><button class="clear-btn" onclick="document.getElementById('out').innerHTML=''">✕ مسح</button></div>`;
+  if(topic)h+=`<span class="topic-badge">📌 ${topic}</span>`;
+
+  if(needNews){
+    if(needAnalysis)h+=`<div class="sec-sep"><span>📋 الموجز اليومي</span></div>`;
+    for(const date of dates){
+      const{day,date:dateStr}=fmtDate(date);
+      const items=d.news[date];
+      h+=`<div class="day-card">
+        <div class="day-card-header">
+          <span class="day-name">${day}</span>
+          <span class="day-date">${dateStr}</span>
+        </div>
+        <div class="day-card-body">`;
+      if(!items.length){
+        h+=`<div style="padding:12px 16px;font-size:13px;color:var(--text3)">لا توجد أخبار محددة لهذا اليوم</div>`;
+      }else{
+        items.forEach(i=>{h+=`<div class="news-item"><div class="news-dot"></div><span>${i}</span></div>`});
+      }
+      h+='</div></div>';
+    }
+  }
+
+  if(needAnalysis){
+    h+=`<div class="sec-sep"><span>🧠 التحليل والتنبؤ</span></div>`;
+    if(d.tone||d.toneReason){
+      h+=`<div class="analysis-card">`;
+      if(d.tone)h+=`<span class="tone-tag ${toneStyle(d.tone)}">🌡️ المزاج العام: ${d.tone}</span>`;
+      if(d.toneReason)h+=`<div class="a-text" style="margin-top:6px">${d.toneReason}</div>`;
+      h+=`</div>`;
+    }
+    if(d.summary){
+      h+=`<div class="analysis-card"><div class="a-label">التحليل</div><div class="a-text">${d.summary}</div></div>`;
+    }
+    if(d.drivers.length){
+      h+=`<div class="analysis-card"><div class="a-label">العوامل المحركة</div><ul class="driver-list">`;
+      d.drivers.forEach(dr=>{h+=`<li class="driver-item"><div class="driver-dot"></div><span>${dr}</span></li>`});
+      h+=`</ul></div>`;
+    }
+    if(d.predictions.length){
+      h+=`<div class="analysis-card"><div class="a-label">التنبؤات</div><div class="pred-grid">`;
+      d.predictions.forEach(p=>{
+        h+=`<div class="pred-card">
+          <div class="pred-header"><span class="pred-title">${p.title}</span><span class="prob-badge ${probCls(p.prob)}">احتمالية ${p.prob}</span></div>
+          <div class="pred-body">${p.detail}</div>
+        </div>`;
+      });
+      h+=`</div></div>`;
+    }
+    if(d.wildcard){
+      h+=`<div class="analysis-card"><div class="a-label">⚡ السيناريو المفاجئ</div><div class="wildcard-card"><div class="wildcard-body">${d.wildcard}</div></div></div>`;
+    }
+  }
+
+  if(allEmpty&&!needAnalysis){
+    h+=`<div class="a-label" style="margin-top:1rem">الرد الخام:</div><div class="raw-block">${raw.replace(/</g,'&lt;')}</div>`;
+  }
+  out.innerHTML=h;
+}
+</script>
+</body>
+</html>
